@@ -12,10 +12,10 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-app.MapGet("/api/playground/chat", async ([FromQuery] string prompt, [FromServices] IChatClient chat) =>
+app.MapGet("/api/playground/chat", async (string prompt, float? temperature, IChatClient chat) =>
 {
-    var response = await chat.GetResponseAsync(prompt);
-    return Results.Ok(new { answer = response.Text });
+    var response = await chat.GetResponseAsync(prompt, new ChatOptions { Temperature = temperature ?? 0.7f });
+    return Results.Ok(new { prompt, temperature, answer = response.Text, usage = response.Usage });
 });
 
 
