@@ -18,5 +18,39 @@ app.MapGet("/api/playground/chat", async (string prompt, float? temperature, ICh
     return Results.Ok(new { prompt, temperature, answer = response.Text, usage = response.Usage });
 });
 
+app.MapGet("/api/playground/similarity", async (string a, string b, IEmbeddingGenerator<string, Embedding<float>> embedder, CancellationToken ct) =>
+{
+    var vectors = await embedder.GenerateAsync([a, b], cancellationToken: ct);
+    
+    var v1 = vectors[0].Vector.Span;
+    var v2 = vectors[1].Vector.Span;
+
+    // Similarity(A,B) = A.B 
+    //                  ------
+    //                 |A| x |B|
+
+    // Eg. A  = [2, 3]
+    //    |A| = sqrt(2^2 + 3^2) = sqrt(13) = 3.60555127546
+
+    float dot = 0, magA = 0, magB = 0;
+
+    for(int i = 0; i < v1.Length; i++)
+    {
+        dot += v1[i] * v2[i];
+        magA += v1[i] * v1[i];
+        magB += v2[i] * v2[i];
+    }
+
+    var similarity = dot / (Math.Sqrt(magA) * Math.Sqrt(magB));
+
+    return Results.Ok(new
+    {
+        a,
+        b,
+        Dimension = v1.Length,
+        CosineSimilarity = Math.Round(similarity, 4),
+        CosineDistance = Math.Round(1 - similarity, 4),
+    });
+});
 
 app.Run();
