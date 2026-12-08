@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.AI;
 using policylens.Api;
+using policylens.Api.Data;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +11,10 @@ builder.Services.AddPolicyLensAI(builder.Configuration);
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services.AddDbContext<AppDbContext>(p => 
+    p.UseNpgsql(builder.Configuration.GetConnectionString("Default"),
+        npgsql => npgsql.UseVector()));
 
 var app = builder.Build();
 
