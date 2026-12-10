@@ -4,6 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>0f55a75a-cf2a-452a-b7bd-706a264d0279</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
@@ -12,6 +13,7 @@
     <PackageReference Include="Nedo.AspNet.Exception.Postgres" Version="1.1.0" />
     <PackageReference Include="OllamaSharp" Version="5.5.2" />
 	<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+	<PackageReference Include="PdfPig" Version="0.1.16" />
 	<PackageReference Include="Pgvector.EntityFrameworkCore" Version="0.3.0" />
 	  <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.4">
 		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
