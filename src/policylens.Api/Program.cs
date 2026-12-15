@@ -1,8 +1,8 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.AI;
 using policylens.Api;
 using policylens.Api.Data;
 using Microsoft.EntityFrameworkCore;
+using policylens.Api.Service;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +15,12 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<AppDbContext>(p => 
     p.UseNpgsql(builder.Configuration.GetConnectionString("Default"),
         npgsql => npgsql.UseVector()));
+
+//Class registration
+builder.Services.AddScoped<PdfTextExtractor>();
+builder.Services.AddScoped<TextChunker>();
+builder.Services.AddScoped<IngestionService>();
+
 
 var app = builder.Build();
 
@@ -58,5 +64,25 @@ app.MapGet("/api/playground/similarity", async (string a, string b, IEmbeddingGe
         CosineDistance = Math.Round(1 - similarity, 4),
     });
 });
+
+app.MapPost("/api/document", async (IFormFile file, IngestionService ingestionService, CancellationToken ct) =>
+{
+    if(file == null || file.Length == 0)
+    {
+        return Results.BadRequest("No file uploaded.");
+    }
+
+    if(!file.FileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+    {
+        return Results.BadRequest("Only PDF files are supported.");
+    }
+
+    using var ms = new MemoryStream();
+    await file.CopyToAsync(ms);
+    ms.Position = 0;
+
+    var document = await ingestionService.IngestAsync(file.FileName, ms, ct);
+    return Results.Ok(new { document.Id, document.FileName, document.UploadedAt, Chunks = document.Chunks.Count });
+}).DisableAntiforgery();
 
 app.Run();
