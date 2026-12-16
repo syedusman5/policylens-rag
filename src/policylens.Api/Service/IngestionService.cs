@@ -31,7 +31,8 @@ namespace policylens.Api.Service
                     {
                         PageNumber = batch[i].PageNumber,
                         ChunkIndex = batch[i].ChunkIndex,
-                        Embedding = new Vector(embeddings[i].Vector)
+                        Embedding = new Vector(embeddings[i].Vector),
+                        Content = batch[i].Content
                     });
                 }
             }

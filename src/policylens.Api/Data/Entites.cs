@@ -18,6 +18,7 @@ namespace policylens.Api.Data
         public Document Document { get; set; } = null!;
         public int PageNumber { get; set; }
         public int ChunkIndex { get; set; }
+        public string? Content { get; set; } 
 
         [Column(TypeName = "vector(768)")]
         public Vector Embedding { get; set; } = null!;

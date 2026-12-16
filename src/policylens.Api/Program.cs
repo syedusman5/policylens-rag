@@ -3,6 +3,8 @@ using policylens.Api;
 using policylens.Api.Data;
 using Microsoft.EntityFrameworkCore;
 using policylens.Api.Service;
+using Pgvector;
+using Pgvector.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -84,5 +86,25 @@ app.MapPost("/api/document", async (IFormFile file, IngestionService ingestionSe
     var document = await ingestionService.IngestAsync(file.FileName, ms, ct);
     return Results.Ok(new { document.Id, document.FileName, document.UploadedAt, Chunks = document.Chunks.Count });
 }).DisableAntiforgery();
+
+app.MapGet("/api/search", async (string query, AppDbContext appContext, IEmbeddingGenerator<string, Embedding<float>> embedder, CancellationToken ct) =>
+{
+    var queryVector = new Vector(await embedder.GenerateVectorAsync(query, cancellationToken: ct));
+
+    var result = await appContext.DocumentChunks
+                        .OrderBy(x => x.Embedding.CosineDistance(queryVector))
+                        .Take(5)
+                        .Select(x => new
+                        {
+                            x.Document.FileName,
+                            x.PageNumber,
+                            Distance = x.Embedding.CosineDistance(queryVector),
+                            x.Content
+                        }).ToListAsync(ct);
+
+    return result;
+
+
+});
 
 app.Run();

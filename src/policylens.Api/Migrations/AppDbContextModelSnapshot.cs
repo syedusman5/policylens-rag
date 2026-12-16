@@ -51,6 +51,10 @@ namespace policylens.Api.Migrations
                     b.Property<int>("ChunkIndex")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<Guid>("DocumentId")
                         .HasColumnType("uuid");
 
