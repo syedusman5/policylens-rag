@@ -4,6 +4,7 @@ using Pgvector;
 using Pgvector.EntityFrameworkCore;
 using policylens.Api;
 using policylens.Api.Data;
+using policylens.Api.DTOs;
 using policylens.Api.Service;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -108,9 +109,14 @@ app.MapGet("/api/search", async (string query, AppDbContext appContext, IEmbeddi
 
 });
 
-app.MapGet("api/ask", async (string question, AskService askService, CancellationToken ct) =>
+app.MapPost("api/ask", async (AskRequest request, AskService askService, CancellationToken ct) =>
 {
-    return await askService.AskAsync(question, ct);
+    return await askService.AskAsync(request.Question, request.DocumentId, ct);
+});
+
+app.MapPost("api/ask/stream", (AskRequest request, AskService askService,CancellationToken ct) => 
+{
+    return TypedResults.ServerSentEvents(askService.StreamAsync(request.Question, request.DocumentId, ct));
 });
 
 app.Run();
