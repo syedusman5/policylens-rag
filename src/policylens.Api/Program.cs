@@ -1,10 +1,10 @@
-using Microsoft.Extensions.AI;
-using policylens.Api;
-using policylens.Api.Data;
 using Microsoft.EntityFrameworkCore;
-using policylens.Api.Service;
+using Microsoft.Extensions.AI;
 using Pgvector;
 using Pgvector.EntityFrameworkCore;
+using policylens.Api;
+using policylens.Api.Data;
+using policylens.Api.Service;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +22,7 @@ builder.Services.AddDbContext<AppDbContext>(p =>
 builder.Services.AddScoped<PdfTextExtractor>();
 builder.Services.AddScoped<TextChunker>();
 builder.Services.AddScoped<IngestionService>();
+builder.Services.AddScoped<AskService>();
 
 
 var app = builder.Build();
@@ -105,6 +106,11 @@ app.MapGet("/api/search", async (string query, AppDbContext appContext, IEmbeddi
     return result;
 
 
+});
+
+app.MapGet("api/ask", async (string question, AskService askService, CancellationToken ct) =>
+{
+    return await askService.AskAsync(question, ct);
 });
 
 app.Run();
