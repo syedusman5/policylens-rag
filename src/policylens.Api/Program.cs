@@ -28,6 +28,9 @@ builder.Services.AddScoped<AskService>();
 
 var app = builder.Build();
 
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.MapGet("/api/playground/chat", async (string prompt, float? temperature, IChatClient chat) =>
 {
     var response = await chat.GetResponseAsync(prompt, new ChatOptions { Temperature = temperature ?? 0.7f });
@@ -117,6 +120,14 @@ app.MapPost("api/ask", async (AskRequest request, AskService askService, Cancell
 app.MapPost("api/ask/stream", (AskRequest request, AskService askService,CancellationToken ct) => 
 {
     return TypedResults.ServerSentEvents(askService.StreamAsync(request.Question, request.DocumentId, ct));
+});
+
+app.MapGet("api/documents", async (AppDbContext appContext, CancellationToken ct) => { 
+
+    return await appContext.Documents
+            .OrderByDescending(d => d.UploadedAt)
+            .Select(d => new DocumentSummary(d.Id, d.FileName, d.Chunks.Count, d.UploadedAt))
+            .ToListAsync(ct);
 });
 
 app.Run();

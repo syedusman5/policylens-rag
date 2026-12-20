@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+        policy-Lens AI RAG
+    </title>
+    <style>
+        :root {
+            --bg: #f6f7f9;
+            --card: #fff;
+            --text: #1c1f24;
+            --muted: #5f6670;
+            --line: #dde1e6;
+            --accent: #2f6fed;
+            --soft: #eaf0fe;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #14161a;
+                --card: #1d2026;
+                --text: #e8eaed;
+                --muted: #9aa1ab;
+                --line: #30353d;
+                --accent: #6d9bff;
+                --soft: #22304d;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        main {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 24px 16px 64px;
+        }
+
+        h1 {
+            margin: 0 0 4px;
+            font-size: 1.6rem;
+        }
+
+        .sub {
+            color: var(--muted);
+            margin: 0 0 24px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        h2 {
+            font-size: 1rem;
+            margin: 0 0 12px;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        input[type=text], select {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 1rem;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            button:disabled {
+                opacity: .5;
+                cursor: wait;
+            }
+
+        ul.docs {
+            list-style: none;
+            margin: 12px 0 0;
+            padding: 0;
+        }
+
+            ul.docs li {
+                display: flex;
+                justify-content: space-between;
+                padding: 8px 0;
+                border-top: 1px solid var(--line);
+                color: var(--muted);
+                font-size: .9rem;
+            }
+
+        .answer {
+            white-space: pre-wrap;
+            line-height: 1.55;
+            font-size: 1.05rem;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .chip {
+            background: var(--soft);
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: .85rem;
+            cursor: help;
+        }
+
+        .status {
+            color: var(--muted);
+            font-size: .9rem;
+            margin-top: 8px;
+            min-height: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>
+            Policy lens AI
+        </h1>
+        <p class="sub">
+            Upload a PDF, ask a question, get an answer with its source page.
+        </p>
+        <section class="card">
+            <h2>
+                1. Upload a document
+            </h2>
+            <div class="row">
+                <input type="file" id="file" accept="application/pdf">
+                <button id="uploadBtn">
+                    Upload
+                </button>
+            </div>
+            <div class="status" id="uploadStatus">
+            </div>
+            <ul class="docs" id="docs">
+            </ul>
+        </section>
+        <section class="card">
+            <h2>
+                2. Ask a question
+            </h2>
+            <div class="row">
+                <input type="text" id="question" placeholder="How many days of annual leave are provided to employees?">
+                <select id="docFilter">
+                    <option value="">
+                        All documents
+                    </option>
+                </select>
+                <button id="askBtn">
+                    Ask
+                </button>
+            </div>
+            <div class="status" id="askStatus">
+            </div>
+        </section>
+        <section class="card" id="answerCard" hidden>
+            <h2>
+                Answer
+            </h2>
+            <div class="answer" id="answer">
+            </div>
+            <div class="chips" id="sources">
+            </div>
+        </section>
+    </main>
+    <script>
+        const $ = id => document.getElementById(id);
+
+        async function loadDocuments() {
+            const docs = await (await fetch('/api/documents')).json();
+            $('docs').innerHTML = '';
+            $('docFilter').innerHTML = '<option value="">All documents</option>';
+            for (const d of docs) {
+                const li = document.createElement('li');
+                li.textContent = `${d.fileName} · ${d.chunkCount} chunks`;
+                $('docs').append(li);
+                $('docFilter').append(new Option(d.fileName, d.id));
+            }
+        }
+
+        $('uploadBtn').onclick = async () => {
+            const file = $('file').files[0];
+            if (!file) return;
+            const form = new FormData();
+            form.append('file', file);
+            $('uploadBtn').disabled = true;
+            $('uploadStatus').textContent = 'Extracting, chunking and embedding…';
+            try {
+                const res = await fetch('/api/documents', { method: 'POST', body: form });
+                const body = await res.json().catch(() => ({}));
+                $('uploadStatus').textContent = res.ok
+                    ? `Stored ${body.chunkCount} chunks from ${body.pageCount} pages.`
+                    : `Upload failed: ${body.message ?? body.detail ?? res.status}`;
+                await loadDocuments();
+            } finally {
+                $('uploadBtn').disabled = false;
+            }
+        };
+
+        async function ask() {
+            const question = $('question').value.trim() || $('question').placeholder;
+            $('askBtn').disabled = true;
+            $('askStatus').textContent = 'Retrieving relevant chunks and asking the LLM…';
+            try {
+                const res = await fetch('/api/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question, documentId: $('docFilter').value || null })
+                });
+                const body = await res.json();
+                $('answerCard').hidden = false;
+                $('answer').textContent = body.answer;
+                $('sources').innerHTML = '';
+                for (const s of body.sources ?? []) {
+                    const chip = document.createElement('span');
+                    chip.className = 'chip';
+                    chip.textContent = `${s.fileName} · page ${s.pageNumber}`;
+                    chip.title = s.snippet;
+                    $('sources').append(chip);
+                }
+                $('askStatus').textContent = '';
+            } catch (e) {
+                $('askStatus').textContent = 'Request failed: ' + e.message;
+            } finally {
+                $('askBtn').disabled = false;
+            }
+        }
+
+        $('askBtn').onclick = ask;
+        $('question').addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+        loadDocuments();
+    </script>
+</body>
+</html>
