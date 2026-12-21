@@ -3,29 +3,40 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>
-        policy-Lens AI RAG
-    </title>
+    <title>Policy Lens AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #f6f7f9;
-            --card: #fff;
-            --text: #1c1f24;
-            --muted: #5f6670;
-            --line: #dde1e6;
-            --accent: #2f6fed;
-            --soft: #eaf0fe;
+            --bg: #eef1f4;
+            --panel: #ffffff;
+            --ink: #17212b;
+            --muted: #5d6874;
+            --line: #d9dfe5;
+            --accent: #0b6b78;
+            --accent-ink: #ffffff;
+            --accent-soft: #dff0f2;
+            --mark: #fbe9a6;
+            --danger: #b4281f;
+            --ui: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+            --read: "Newsreader", Georgia, "Times New Roman", serif;
+            color-scheme: light;
         }
 
         @media (prefers-color-scheme: dark) {
             :root {
-                --bg: #14161a;
-                --card: #1d2026;
-                --text: #e8eaed;
-                --muted: #9aa1ab;
-                --line: #30353d;
-                --accent: #6d9bff;
-                --soft: #22304d;
+                --bg: #0f1419;
+                --panel: #171d24;
+                --ink: #e7ebef;
+                --muted: #929ca8;
+                --line: #2a323b;
+                --accent: #4fb7c4;
+                --accent-ink: #072a30;
+                --accent-soft: #15333a;
+                --mark: #4a3f14;
+                --danger: #ff8a80;
+                color-scheme: dark;
             }
         }
 
@@ -33,207 +44,667 @@
             box-sizing: border-box;
         }
 
+        html, body {
+            height: 100%;
+        }
+
         body {
             margin: 0;
-            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-family: var(--ui);
             background: var(--bg);
-            color: var(--text);
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
         }
 
-        main {
-            max-width: 860px;
-            margin: 0 auto;
-            padding: 24px 16px 64px;
+        button, input, select {
+            font: inherit;
+            color: inherit;
         }
 
-        h1 {
-            margin: 0 0 4px;
-            font-size: 1.6rem;
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
         }
 
-        .sub {
-            color: var(--muted);
-            margin: 0 0 24px;
+        .app {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            height: 100vh;
+            height: 100dvh;
         }
 
-        .card {
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 16px;
-        }
-
-        h2 {
-            font-size: 1rem;
-            margin: 0 0 12px;
-        }
-
-        .row {
+        /* Sidebar */
+        aside {
+            background: var(--panel);
+            border-right: 1px solid var(--line);
             display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
+            flex-direction: column;
+            min-height: 0;
         }
 
-        input[type=text], select {
-            flex: 1;
-            min-width: 200px;
-            padding: 10px 12px;
-            border-radius: 8px;
-            border: 1px solid var(--line);
-            background: var(--bg);
-            color: var(--text);
-            font-size: 1rem;
+        .brand {
+            padding: 20px 20px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
-        button {
-            padding: 10px 16px;
-            border: 0;
+        .logo {
+            width: 32px;
+            height: 32px;
             border-radius: 8px;
             background: var(--accent);
-            color: #fff;
-            font-weight: 600;
-            cursor: pointer;
+            color: var(--accent-ink);
+            display: grid;
+            place-items: center;
         }
 
-            button:disabled {
-                opacity: .5;
-                cursor: wait;
-            }
-
-        ul.docs {
-            list-style: none;
-            margin: 12px 0 0;
-            padding: 0;
-        }
-
-            ul.docs li {
-                display: flex;
-                justify-content: space-between;
-                padding: 8px 0;
-                border-top: 1px solid var(--line);
-                color: var(--muted);
-                font-size: .9rem;
-            }
-
-        .answer {
-            white-space: pre-wrap;
-            line-height: 1.55;
+        .brand h1 {
             font-size: 1.05rem;
+            margin: 0;
+            font-weight: 600;
+            letter-spacing: -.01em;
         }
 
-        .chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 12px;
+        .brand p {
+            margin: 0;
+            font-size: .8rem;
+            color: var(--muted);
         }
 
-        .chip {
-            background: var(--soft);
-            border-radius: 999px;
-            padding: 4px 12px;
-            font-size: .85rem;
-            cursor: help;
+        .drop {
+            margin: 0 16px;
+            padding: 20px 14px;
+            border: 1.5px dashed var(--line);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color .15s, background .15s;
+        }
+
+            .drop:hover, .drop.over {
+                border-color: var(--accent);
+                background: var(--accent-soft);
+            }
+
+            .drop strong {
+                display: block;
+                font-weight: 500;
+                font-size: .95rem;
+            }
+
+            .drop span {
+                font-size: .82rem;
+                color: var(--muted);
+            }
+
+            .drop .fname {
+                color: var(--accent);
+                font-weight: 600;
+                word-break: break-all;
+            }
+
+            .drop input {
+                display: none;
+            }
+
+        #uploadBtn {
+            margin: 10px 16px 0;
+            width: calc(100% - 32px);
         }
 
         .status {
+            margin: 8px 16px 0;
+            font-size: .82rem;
             color: var(--muted);
-            font-size: .9rem;
-            margin-top: 8px;
             min-height: 1.2em;
+        }
+
+            .status.err {
+                color: var(--danger);
+            }
+
+        .side-head {
+            margin: 20px 20px 6px;
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        ul.docs {
+            list-style: none;
+            margin: 0;
+            padding: 0 8px 12px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+            ul.docs li button {
+                width: 100%;
+                text-align: left;
+                display: flex;
+                gap: 10px;
+                align-items: center;
+                padding: 10px 12px;
+                border: 0;
+                border-radius: 8px;
+                background: none;
+                cursor: pointer;
+            }
+
+                ul.docs li button:hover {
+                    background: var(--bg);
+                }
+
+                ul.docs li button[aria-pressed="true"] {
+                    background: var(--accent-soft);
+                }
+
+            ul.docs svg {
+                flex: none;
+                color: var(--muted);
+            }
+
+            ul.docs .t {
+                min-width: 0;
+            }
+
+            ul.docs .n {
+                display: block;
+                font-size: .9rem;
+                font-weight: 500;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            ul.docs .m {
+                font-size: .78rem;
+                color: var(--muted);
+            }
+
+        .empty {
+            padding: 12px;
+            font-size: .85rem;
+            color: var(--muted);
+        }
+
+        /* Main */
+        main {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            min-width: 0;
+        }
+
+        .topbar {
+            padding: 14px 24px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: .88rem;
+            color: var(--muted);
+            background: var(--panel);
+        }
+
+            .topbar b {
+                color: var(--ink);
+                font-weight: 600;
+            }
+
+        #docFilter {
+            margin-left: auto;
+            max-width: 260px;
+            padding: 6px 10px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--bg);
+        }
+
+        .thread {
+            flex: 1;
+            overflow-y: auto;
+            padding: 28px 24px 12px;
+            scroll-behavior: smooth;
+        }
+
+        .col {
+            max-width: 760px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .welcome h2 {
+            font-family: var(--read);
+            font-weight: 500;
+            font-size: 2rem;
+            line-height: 1.2;
+            margin: 24px 0 8px;
+            letter-spacing: -.01em;
+        }
+
+        .welcome p {
+            color: var(--muted);
+            margin: 0 0 20px;
+            max-width: 52ch;
+            line-height: 1.5;
+        }
+
+        .suggest {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+            .suggest button {
+                padding: 8px 14px;
+                border-radius: 999px;
+                border: 1px solid var(--line);
+                background: var(--panel);
+                cursor: pointer;
+                font-size: .88rem;
+            }
+
+                .suggest button:hover {
+                    border-color: var(--accent);
+                    color: var(--accent);
+                }
+
+        .q {
+            align-self: flex-end;
+            max-width: 80%;
+            background: var(--accent);
+            color: var(--accent-ink);
+            padding: 10px 16px;
+            border-radius: 16px 16px 4px 16px;
+            line-height: 1.45;
+        }
+
+        .a {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 20px 22px;
+        }
+
+            .a .text {
+                font-family: var(--read);
+                font-size: 1.15rem;
+                line-height: 1.65;
+                white-space: pre-wrap;
+                max-width: 68ch;
+            }
+
+            .a.err .text {
+                font-family: var(--ui);
+                font-size: .95rem;
+                color: var(--danger);
+            }
+
+        .src-label {
+            margin: 18px 0 8px;
+            font-size: .8rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .src {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+            .src summary {
+                list-style: none;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 10px 12px;
+                font-size: .88rem;
+            }
+
+                .src summary::-webkit-details-marker {
+                    display: none;
+                }
+
+                .src summary:hover {
+                    background: var(--bg);
+                }
+
+        .pg {
+            flex: none;
+            min-width: 52px;
+            text-align: center;
+            padding: 4px 8px;
+            border-radius: 6px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 600;
+            font-size: .8rem;
+        }
+
+        .src .fn {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .src .chev {
+            transition: transform .15s;
+            color: var(--muted);
+        }
+
+        .src[open] .chev {
+            transform: rotate(90deg);
+        }
+
+        .src blockquote {
+            margin: 0;
+            padding: 12px 16px 14px 16px;
+            border-top: 1px solid var(--line);
+            font-family: var(--read);
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--muted);
+            background: var(--bg);
+            border-left: 3px solid var(--mark);
+        }
+
+        .skel {
+            display: grid;
+            gap: 10px;
+        }
+
+            .skel i {
+                height: 12px;
+                border-radius: 6px;
+                background: linear-gradient(90deg, var(--line), var(--bg), var(--line));
+                background-size: 200% 100%;
+                animation: sh 1.4s linear infinite;
+            }
+
+                .skel i:nth-child(2) {
+                    width: 85%;
+                }
+
+                .skel i:nth-child(3) {
+                    width: 60%;
+                }
+
+        @keyframes sh {
+            to {
+                background-position: -200% 0;
+            }
+        }
+
+        /* Composer */
+        .composer {
+            padding: 12px 24px 20px;
+        }
+
+        .box {
+            max-width: 760px;
+            margin: 0 auto;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 6px 6px 6px 16px;
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+            .box:focus-within {
+                border-color: var(--accent);
+                box-shadow: 0 0 0 3px var(--accent-soft);
+            }
+
+        #question {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            background: none;
+            outline: none;
+            padding: 10px 0;
+            font-size: 1rem;
+        }
+
+            #question::placeholder {
+                color: var(--muted);
+            }
+
+        .btn {
+            padding: 10px 18px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--accent);
+            color: var(--accent-ink);
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+            .btn:hover:not(:disabled) {
+                filter: brightness(1.08);
+            }
+
+            .btn:disabled {
+                opacity: .5;
+                cursor: not-allowed;
+            }
+
+            .btn.ghost {
+                background: var(--accent-soft);
+                color: var(--accent);
+            }
+
+        @media (max-width: 800px) {
+            .app {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr;
+            }
+
+            aside {
+                border-right: 0;
+                border-bottom: 1px solid var(--line);
+                max-height: 44vh;
+            }
+
+            .topbar, .thread, .composer {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .welcome h2 {
+                font-size: 1.6rem;
+            }
+
+            .q {
+                max-width: 92%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
         }
     </style>
 </head>
 <body>
-    <main>
-        <h1>
-            Policy lens AI
-        </h1>
-        <p class="sub">
-            Upload a PDF, ask a question, get an answer with its source page.
-        </p>
-        <section class="card">
-            <h2>
-                1. Upload a document
-            </h2>
-            <div class="row">
+    <div class="app">
+        <aside>
+            <div class="brand">
+                <div class="logo" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                </div>
+                <div><h1>Policy Lens AI</h1><p>Answers from your documents</p></div>
+            </div>
+
+            <label class="drop" id="drop">
                 <input type="file" id="file" accept="application/pdf">
-                <button id="uploadBtn">
-                    Upload
-                </button>
-            </div>
-            <div class="status" id="uploadStatus">
-            </div>
-            <ul class="docs" id="docs">
-            </ul>
-        </section>
-        <section class="card">
-            <h2>
-                2. Ask a question
-            </h2>
-            <div class="row">
-                <input type="text" id="question" placeholder="How many days of annual leave are provided to employees?">
-                <select id="docFilter">
-                    <option value="">
-                        All documents
-                    </option>
+                <strong id="dropTitle">Choose a PDF or drop it here</strong>
+                <span id="dropHint">Policies, handbooks, contracts</span>
+            </label>
+            <button class="btn" id="uploadBtn" disabled>Upload document</button>
+            <div class="status" id="uploadStatus" role="status"></div>
+
+            <div class="side-head">Your documents</div>
+            <ul class="docs" id="docs"></ul>
+        </aside>
+
+        <main>
+            <div class="topbar">
+                <span>Searching in</span>
+                <select id="docFilter" aria-label="Limit search to a document">
+                    <option value="">All documents</option>
                 </select>
-                <button id="askBtn">
-                    Ask
-                </button>
             </div>
-            <div class="status" id="askStatus">
+
+            <div class="thread" id="thread">
+                <div class="col" id="col">
+                    <div class="welcome" id="welcome">
+                        <h2>Ask your policies a question.</h2>
+                        <p>Every answer comes with the page it was found on, so you can check it yourself.</p>
+                        <div class="suggest">
+                            <button type="button">How many days of annual leave are provided to employees?</button>
+                            <button type="button">What is the notice period for resignation?</button>
+                            <button type="button">Who approves remote work requests?</button>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </section>
-        <section class="card" id="answerCard" hidden>
-            <h2>
-                Answer
-            </h2>
-            <div class="answer" id="answer">
+
+            <div class="composer">
+                <div class="box">
+                    <input type="text" id="question" autocomplete="off" aria-label="Your question">
+                    <button class="btn" id="askBtn">
+                        Ask
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                    </button>
+                </div>
+                <div class="status" id="askStatus" role="status" style="max-width:760px;margin:6px auto 0"></div>
             </div>
-            <div class="chips" id="sources">
-            </div>
-        </section>
-    </main>
+        </main>
+    </div>
+
     <script>
         const $ = id => document.getElementById(id);
+        const docIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
+        const chev = '<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
 
+        function setStatus(el, text, isErr) { el.textContent = text; el.classList.toggle('err', !!isErr); }
+
+        // Fetch the list of documents and populate the sidebar and filter dropdown
         async function loadDocuments() {
-            const docs = await (await fetch('/api/documents')).json();
+            const selected = $('docFilter').value;
+            let docs = [];
+            try { docs = await (await fetch('/api/documents')).json(); } catch { }
             $('docs').innerHTML = '';
             $('docFilter').innerHTML = '<option value="">All documents</option>';
+            if (!docs.length) {
+                const e = document.createElement('li');
+                e.className = 'empty';
+                e.textContent = 'No documents yet. Upload a PDF to get started.';
+                $('docs').append(e);
+            }
             for (const d of docs) {
                 const li = document.createElement('li');
-                li.textContent = `${d.fileName} · ${d.chunkCount} chunks`;
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.setAttribute('aria-pressed', String(String(d.id) === selected));
+                b.innerHTML = docIcon + '<span class="t"><span class="n"></span><span class="m"></span></span>';
+                b.querySelector('.n').textContent = d.fileName;
+                b.querySelector('.m').textContent = `${d.chunkCount} chunks`;
+                b.title = 'Search only this document';
+                b.onclick = () => { $('docFilter').value = String($('docFilter').value) === String(d.id) ? '' : d.id; syncPressed(); };
+                li.append(b);
                 $('docs').append(li);
                 $('docFilter').append(new Option(d.fileName, d.id));
             }
+            $('docFilter').value = selected;
+            syncPressed();
         }
+        function syncPressed() {
+            const v = $('docFilter').value;
+            const ids = [...$('docFilter').options].slice(1).map(o => o.value);
+            [...$('docs').querySelectorAll('button')].forEach((b, i) => b.setAttribute('aria-pressed', String(ids[i] === v && v !== '')));
+        }
+        $('docFilter').onchange = syncPressed;
 
+        // Upload
+        function pickFile(f) {
+            $('uploadBtn').disabled = !f;
+            $('dropTitle').textContent = f ? f.name : 'Choose a PDF or drop it here';
+            $('dropTitle').classList.toggle('fname', !!f);
+            $('dropHint').textContent = f ? `${(f.size / 1024 / 1024).toFixed(2)} MB` : 'Policies, handbooks, contracts';
+        }
+        $('file').onchange = () => pickFile($('file').files[0]);
+        ['dragenter', 'dragover'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+        ['dragleave', 'drop'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+        $('drop').addEventListener('drop', e => {
+            const f = e.dataTransfer.files[0];
+            if (f && f.type === 'application/pdf') { $('file').files = e.dataTransfer.files; pickFile(f); }
+            else setStatus($('uploadStatus'), 'Only PDF files are supported.', true);
+        });
+
+        // Upload button click handler
         $('uploadBtn').onclick = async () => {
             const file = $('file').files[0];
             if (!file) return;
             const form = new FormData();
             form.append('file', file);
             $('uploadBtn').disabled = true;
-            $('uploadStatus').textContent = 'Extracting, chunking and embedding…';
+            setStatus($('uploadStatus'), 'Reading, splitting and indexing the PDF…');
             try {
                 const res = await fetch('/api/documents', { method: 'POST', body: form });
                 const body = await res.json().catch(() => ({}));
-                $('uploadStatus').textContent = res.ok
-                    ? `Stored ${body.chunkCount} chunks from ${body.pageCount} pages.`
-                    : `Upload failed: ${body.message ?? body.detail ?? res.status}`;
+                if (res.ok) {
+                    setStatus($('uploadStatus'), `Indexed ${body.pageCount} pages into ${body.chunkCount} chunks.`);
+                    $('file').value = ''; pickFile(null);
+                } else {
+                    setStatus($('uploadStatus'), `Upload failed: ${body.message ?? body.detail ?? res.status}`, true);
+                    $('uploadBtn').disabled = false;
+                }
                 await loadDocuments();
-            } finally {
+            } catch (e) {
+                setStatus($('uploadStatus'), 'Upload failed: ' + e.message, true);
                 $('uploadBtn').disabled = false;
             }
         };
 
-        async function ask() {
-            const question = $('question').value.trim() || $('question').placeholder;
+        // Ask a question
+        function add(html, cls) {
+            const d = document.createElement('div');
+            if (cls) d.className = cls;
+            if (html) d.innerHTML = html;
+            $('col').append(d);
+            $('thread').scrollTop = $('thread').scrollHeight;
+            return d;
+        }
+
+        async function ask(text) {
+            const question = (text || $('question').value).trim() || $('question').placeholder;
+            $('welcome').hidden = true;
+            $('question').value = '';
             $('askBtn').disabled = true;
-            $('askStatus').textContent = 'Retrieving relevant chunks and asking the LLM…';
+            setStatus($('askStatus'), '');
+
+            const q = add('', 'q'); q.textContent = question;
+            const a = add('<div class="skel"><i></i><i></i><i></i></div>', 'a');
+
             try {
                 const res = await fetch('/api/ask', {
                     method: 'POST',
@@ -241,26 +712,41 @@
                     body: JSON.stringify({ question, documentId: $('docFilter').value || null })
                 });
                 const body = await res.json();
-                $('answerCard').hidden = false;
-                $('answer').textContent = body.answer;
-                $('sources').innerHTML = '';
-                for (const s of body.sources ?? []) {
-                    const chip = document.createElement('span');
-                    chip.className = 'chip';
-                    chip.textContent = `${s.fileName} · page ${s.pageNumber}`;
-                    chip.title = s.snippet;
-                    $('sources').append(chip);
+                if (!res.ok) throw new Error(body.message ?? body.detail ?? res.status);
+
+                a.innerHTML = '<div class="text"></div>';
+                a.querySelector('.text').textContent = body.answer;
+
+                const sources = body.sources ?? [];
+                if (sources.length) {
+                    const label = document.createElement('div');
+                    label.className = 'src-label';
+                    label.textContent = sources.length === 1 ? 'Found on' : `Found in ${sources.length} places`;
+                    a.append(label);
+                    for (const s of sources) {
+                        const d = document.createElement('details');
+                        d.className = 'src';
+                        d.innerHTML = '<summary><span class="pg"></span><span class="fn"></span>' + chev + '</summary><blockquote></blockquote>';
+                        d.querySelector('.pg').textContent = 'Page ' + s.pageNumber;
+                        d.querySelector('.fn').textContent = s.fileName;
+                        d.querySelector('blockquote').textContent = s.snippet || 'No preview available.';
+                        a.append(d);
+                    }
                 }
-                $('askStatus').textContent = '';
             } catch (e) {
-                $('askStatus').textContent = 'Request failed: ' + e.message;
+                a.classList.add('err');
+                a.innerHTML = '<div class="text"></div>';
+                a.querySelector('.text').textContent = 'Could not get an answer: ' + e.message + '. Check that the service is running and try again.';
             } finally {
                 $('askBtn').disabled = false;
+                $('question').focus();
+                $('thread').scrollTop = $('thread').scrollHeight;
             }
         }
 
-        $('askBtn').onclick = ask;
+        $('askBtn').onclick = () => ask();
         $('question').addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+        document.querySelectorAll('.suggest button').forEach(b => b.onclick = () => ask(b.textContent));
         loadDocuments();
     </script>
 </body>

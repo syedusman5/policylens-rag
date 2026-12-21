@@ -72,7 +72,7 @@ app.MapGet("/api/playground/similarity", async (string a, string b, IEmbeddingGe
     });
 });
 
-app.MapPost("/api/document", async (IFormFile file, IngestionService ingestionService, CancellationToken ct) =>
+app.MapPost("/api/documents", async (IFormFile file, IngestionService ingestionService, CancellationToken ct) =>
 {
     if(file == null || file.Length == 0)
     {
