@@ -52,7 +52,6 @@ namespace policylens.Api.Migrations
                         .HasColumnType("integer");
 
                     b.Property<string>("Content")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<Guid>("DocumentId")
